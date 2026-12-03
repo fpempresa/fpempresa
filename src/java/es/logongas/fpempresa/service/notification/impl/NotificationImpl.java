@@ -111,7 +111,7 @@ public class NotificationImpl implements Notification {
         bodyContent.labelButton="Acceder a EmpleaFP para inscribirte en la Oferta";
         bodyContent.linkButton=getAppURL() + "/site/index.html#!/login";
         bodyContent.pie=toHTMLRetornoCarro(PIE_RGPD_MAIL)+"<br><br>EmpleaFP te ha enviado este correo electrónico porque te has registrado como titulado en la web " + getAppURL() +" y has marcado que deseas recibir notificaciones de nuevas ofertas de empleo.<br><br>Para que no te volvamos a enviar correos con nuevas ofertas de empleo pincha <a href=\"" + urlHTMLUnsubscribe + "\">aquí</a>."
-                + "<br>¿No te funciona el anterior enlace para dejar de recibir correos? Pega el siguiente enlace en el navegador:<br>"+urlHTMLUnsubscribe;
+                + "<br>¿No te funciona el anterior enlace para dejar de recibir correos? Pega el siguiente enlace en el navegador:<br><span style=\"word-break:break-all;\">"+urlHTMLUnsubscribe+"</span>";
 
         Mail mail = new Mail();
         mail.addTo(usuario.getEmail());
@@ -401,11 +401,26 @@ public class NotificationImpl implements Notification {
         
         
         String body = 
-                  "<table align='center' cellpadding='0' cellspacing='0' border='0' style='width:100%;margin:0 auto;background-color:#ffffff'>\n"
+                  "<!DOCTYPE html>\n"
+                + "<html lang='es'>\n"
+                + "<head>\n"
+                + "    <meta charset='UTF-8'>\n"
+                + "    <meta name='viewport' content='width=device-width, initial-scale=1'>\n"
+                + "    <meta name='x-apple-disable-message-reformatting'>\n"
+                + "    <meta name='color-scheme' content='light'>\n"
+                + "    <meta name='supported-color-schemes' content='light'>\n"
+                + "    <style>\n"
+                + "        :root { color-scheme: light; supported-color-schemes: light; }\n"
+                + "        html, body { margin:0; padding:0; width:100% !important; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; text-size-adjust:100%; background-color:#ffffff; }\n"
+                + "        td, a, p, div, span { overflow-wrap:break-word; word-wrap:break-word; }\n"
+                + "    </style>\n"
+                + "</head>\n"
+                + "<body style='margin:0;padding:0;width:100%;background-color:#ffffff;-webkit-text-size-adjust:100%;text-size-adjust:100%;'>\n"
+                + "<table align='center' cellpadding='0' cellspacing='0' border='0' style='width:100%;margin:0 auto;background-color:#ffffff;'>\n"
                 + "    <tr>\n"
                 + "        <td style='font-size:0;'>&nbsp;</td>\n"
-                + "        <td align='center' valign='top' style='width:580px;'>\n"
-                + "            <table align='center' cellpadding='0' cellspacing='0' border='0' style='width:95%;'>\n"
+                + "        <td align='center' valign='top' style='width:100%;'>\n"
+                + "            <table align='center' cellpadding='0' cellspacing='0' border='0' style='width:95%;max-width:580px;'>\n"
                 + "                <tr>\n"
                 + "                    <td align='center'>\n"
                 + "                        <table align='center' cellpadding='0' cellspacing='0' border='0' style='width:100%;'>\n"
@@ -517,7 +532,9 @@ public class NotificationImpl implements Notification {
                 + "        </td>\n"
                 + "        <td style='font-size:0;'>&nbsp;</td>\n"
                 + "    </tr>\n"
-                + "</table>";
+                + "</table>\n"
+                + "</body>\n"
+                + "</html>";
 
         return body;
     }

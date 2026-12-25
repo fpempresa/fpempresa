@@ -7,3 +7,4 @@
 /tmp
 /.jacocoverage
 AwsCredentials.properties
+/.idea/

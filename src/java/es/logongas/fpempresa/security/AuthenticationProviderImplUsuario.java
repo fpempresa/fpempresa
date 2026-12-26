@@ -19,6 +19,7 @@ import es.logongas.fpempresa.businessprocess.messageuid.PermitidoReenviarCorreoV
 import es.logongas.fpempresa.config.Config;
 import es.logongas.fpempresa.modelo.centro.EstadoCentro;
 import es.logongas.fpempresa.modelo.comun.usuario.EstadoUsuario;
+import es.logongas.fpempresa.modelo.comun.usuario.TipoUsuario;
 import es.logongas.fpempresa.modelo.comun.usuario.Usuario;
 import es.logongas.fpempresa.service.comun.usuario.TipoUsuarioEmpresa;
 import es.logongas.fpempresa.service.comun.usuario.UsuarioCRUDService;
@@ -223,7 +224,17 @@ public class AuthenticationProviderImplUsuario implements AuthenticationProvider
         Integer idIdentity = (Integer) sid;
         UsuarioCRUDService usuarioService = (UsuarioCRUDService) crudServiceFactory.getService(Usuario.class);
 
-        return usuarioService.readOriginal(dataSession, idIdentity);
+        Usuario usuario = usuarioService.readOriginal(dataSession, idIdentity);
+
+        //Al igual que en "authenticate", mientras el centro no lo acepte no puede entrar.
+        //Si no se comprueba aquí, al cambiar de centro seguiría valiendo la sesión que ya tenía abierta.
+        if ((usuario != null) && (usuario.getTipoUsuario() == TipoUsuario.CENTRO)) {
+            if ((usuario.getEstadoUsuario() == EstadoUsuario.PENDIENTE_ACEPTACION) && (usuario.getCentro() != null)) {
+                return null;
+            }
+        }
+
+        return usuario;
     }
 
     private class EventCountInDayNotifierImplAuthenticate implements EventCountInDay.Notifier {

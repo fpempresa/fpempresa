@@ -5,6 +5,7 @@
  */
 package es.logongas.fpempresa.presentacion.api;
 
+import static com.jayway.restassured.RestAssured.given;
 import es.logongas.fpempresa.modelo.centro.Centro;
 import es.logongas.fpempresa.modelo.comun.geo.Provincia;
 import es.logongas.fpempresa.modelo.comun.usuario.TipoUsuario;
@@ -259,6 +260,29 @@ public class TituladoTest {
     }    
 
     
+    @Test
+    public void test_09_create_con_entidad_sin_permiso() {
+        //Un usuario anónimo no puede leer empresas, así que tampoco puede verlas mediante los valores iniciales del $create
+        given().log().ifValidationFails().
+                queryParam("empresa.idEmpresa", 1).
+                when().
+                get("/api/site/Usuario/$create").
+                then().log().ifValidationFails().
+                statusCode(HttpStatus.SC_FORBIDDEN);
+    }
+
+    @Test
+    public void test_10_create_con_entidad_propia() {
+        given().log().ifValidationFails().
+                cookies(cookies).
+                queryParam("titulado.idTitulado", titulado.getIdTitulado()).
+                when().
+                get("/api/titulado/FormacionAcademica/$create").
+                then().log().ifValidationFails().
+                statusCode(HttpStatus.SC_OK).
+                body("titulado.idTitulado", equalTo(titulado.getIdTitulado()));
+    }
+
     @Test
     public void test_97_update_password_prohibido() {
         TestUtil.testUpdatePassword("titulado", false, HttpStatus.SC_FORBIDDEN, null, usuario.getIdIdentity(), usuario.getPassword());

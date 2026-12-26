@@ -183,6 +183,10 @@ public class UsuarioCRUDBusinessProcessImpl extends CRUDBusinessProcessImpl<Usua
     @Override
     public Usuario updateEstadoUsuario(UpdateEstadoUsuarioArguments updateEstadoUsuarioArguments) throws BusinessException {
         UsuarioCRUDService usuarioCRUDService = (UsuarioCRUDService) serviceFactory.getService(Usuario.class);
+        Usuario principal = (Usuario) updateEstadoUsuarioArguments.principal;
+
+        //Un usuario pendiente o rechazado no puede cambiar el estado de nadie, ni el suyo.
+        securityTrue((principal != null) && (principal.getEstadoUsuario() == EstadoUsuario.ACEPTADO), "Debes estar aceptado");
 
         updateEstadoUsuarioArguments.usuario.setEstadoUsuario(updateEstadoUsuarioArguments.estadoUsuario);
         return usuarioCRUDService.update(updateEstadoUsuarioArguments.dataSession, updateEstadoUsuarioArguments.usuario);
@@ -349,23 +353,8 @@ public class UsuarioCRUDBusinessProcessImpl extends CRUDBusinessProcessImpl<Usua
                     businessTrue(usuario.getEmpresa() != null, "La empresa es requerida");
                     businessTrue(usuarioOriginal.getEmpresa() != null, "El usuario ya debía de tener una empresa");
 
-                    boolean ahoraTieneEmpresa = (usuario.getEmpresa() != null);
-                    boolean antesTeniaEmpresa = (usuarioOriginal.getEmpresa() != null);
-
-                    if (ahoraTieneEmpresa && antesTeniaEmpresa) {
-                        if (usuario.getEmpresa().getIdEmpresa() != usuarioOriginal.getEmpresa().getIdEmpresa()) {
-                            businessTrue(usuario.getEstadoUsuario() == EstadoUsuario.PENDIENTE_ACEPTACION, "El profesor debe estar pendiente de aceptación al cambiar de empresa");
-                        }
-                    } else if (ahoraTieneEmpresa && !antesTeniaEmpresa) {
-                        businessTrue(usuario.getEstadoUsuario() == EstadoUsuario.PENDIENTE_ACEPTACION, "El empresario debe estar pendiente de aceptación al cambiar de empresa");
-                    } else if (!ahoraTieneEmpresa && antesTeniaEmpresa) {
-                        throw new BusinessException("No puedes estar sin empresa");
-                    } else if (!ahoraTieneEmpresa && !antesTeniaEmpresa) {
-                        throw new BusinessException("No puedes estar sin empresa");
-                    } else {
-                        throw new RuntimeException("Error de logica:" + ahoraTieneEmpresa + "," + antesTeniaEmpresa);
-
-                    }
+                    //Nunca se permite que un usuario se cambie a sí mismo de empresa, independientemente del estado que indique.
+                    businessTrue(usuario.getEmpresa().getIdEmpresa() == usuarioOriginal.getEmpresa().getIdEmpresa(), "No es posible cambiar de empresa");
                 } else {
                     businessTrue(usuario.getEstadoUsuario() == EstadoUsuario.ACEPTADO, "El usuario debe estar aceptado");
                     businessTrue(usuario.getEmpresa() != null, "La empresa es requerida para el usuario");
@@ -836,8 +825,9 @@ public class UsuarioCRUDBusinessProcessImpl extends CRUDBusinessProcessImpl<Usua
         EstadoUsuario estadoUsuario=EstadoUsuario.PENDIENTE_ACEPTACION;
         
         if  ((TextUtil.isBlank(emailUsuario)==false) && (TextUtil.isBlank(emailContactoCentro)==false)) {
-            if (emailUsuario.equals(emailContactoCentro)) {
+            if ((emailUsuario.equals(emailContactoCentro)) && (usuario.isValidadoEmail() == true)) {
                 //Si el nuevo usuario es el del correo del centro seguro que está aceptado.
+                //Pero solo si ha validado el correo, ya que si no cualquiera podría ponerse el correo del centro.
                 estadoUsuario=EstadoUsuario.ACEPTADO;
             }
         }   

@@ -43,6 +43,12 @@ public class ConditionalScriptEvaluatorTituladoAllowCandidatoInsert implements C
     public boolean evaluate(ACE ace, Identity identity, String secureResourceName, Object arguments, List<String> mg) {
 
         Candidato candidato = ((InsertArguments<Candidato>) arguments).entity;
+
+        //La oferta es null si ya se ha borrado y el titulado es null si aun no ha rellenado su currículum
+        if ((candidato.getOferta() == null) || (candidato.getUsuario() == null) || (((Usuario) identity).getTitulado() == null)) {
+            return false;
+        }
+
         Set<Ciclo> ciclosOferta = candidato.getOferta().getCiclos();
         Usuario usuario = candidato.getUsuario();
         Set<FormacionAcademica> formacionesAcademicas = ((Usuario) identity).getTitulado().getFormacionesAcademicas();

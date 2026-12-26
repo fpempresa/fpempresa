@@ -95,6 +95,10 @@ angular.module("es.logongas.ix3").directive('ix3Options', ['serviceFactory', 'sc
                                 
                             }, true);
 
+                            //Si cambia el depend antes de que llegue la respuesta anterior, esa respuesta ya no vale:
+                            //al tratarla volvería a poner el valor antiguo, que cambiaría otra vez el depend y así indefinidamente.
+                            var numUltimaCarga = 0;
+
                             $scope.$watch(ix3OptionsDepend, function (newDepend, oldDepend) {
                                 if (angular.equals(newDepend, oldDepend) === true) {
                                     return;
@@ -102,15 +106,22 @@ angular.module("es.logongas.ix3").directive('ix3Options', ['serviceFactory', 'sc
                                 var currentValue = getModelValue($scope, attributes);
                                 var nullValue = cloneObjectWithClearEntityKeys(getModelValue($scope, attributes), schemaProperty);
                                 var dependValue=newDepend;
+                                var numCarga = ++numUltimaCarga;
                                 
                                 var promise=getFilteredValues($scope,dependValue, ix3OptionsDefault, schemaProperty);
 
                                 promise.then(function (values) {
+                                    if (numCarga !== numUltimaCarga) {
+                                        return;
+                                    }
                                     $scope.values = values.slice();
 
                                     setModelValueCheckingIsInValues($scope,currentValue,nullValue,attributes,schemaProperty);
 
                                 }, function (businessMessages) {
+                                    if (numCarga !== numUltimaCarga) {
+                                        return;
+                                    }
                                     //Si hay un error borramos la lista y el valor dependiente
                                     $scope.values = [];
                                     setModelValue($scope, attributes, null);

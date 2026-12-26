@@ -64,8 +64,18 @@ app.controller("CurriculumFormacionAcademicaNewEditController", ['$scope', 'gene
 
 app.controller("CurriculumFormacionAcademicaViewController", ['$scope', 'genericControllerCrudDetail', 'controllerParams', function($scope, genericControllerCrudDetail, controllerParams) {
         genericControllerCrudDetail.extendScope($scope, controllerParams);
+
+        $scope.postGet = function() {
+            $scope.anioObtencion = $scope.model.fecha ? new Date($scope.model.fecha).getFullYear() : null;
+            $scope.aniosDisponibles = $scope.anioObtencion ? [$scope.anioObtencion] : [];
+        };
     }]);
 
 app.controller("CurriculumFormacionAcademicaDeleteController", ['$scope', 'genericControllerCrudDetail', 'controllerParams', function($scope, genericControllerCrudDetail, controllerParams) {
         genericControllerCrudDetail.extendScope($scope, controllerParams);
+
+        $scope.postGet = function() {
+            $scope.anioObtencion = $scope.model.fecha ? new Date($scope.model.fecha).getFullYear() : null;
+            $scope.aniosDisponibles = $scope.anioObtencion ? [$scope.anioObtencion] : [];
+        };
     }]);

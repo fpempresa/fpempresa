@@ -47,6 +47,7 @@ public class CandidatoCRUDServiceImpl extends CRUDServiceImpl<Candidato, Integer
     public Candidato insert(DataSession dataSession, Candidato candidato) throws BusinessException {
 
         fireConstraintRule_YaInscriptoEnOferta(dataSession, candidato);
+        fireConstraintRule_OfertaCerrada(dataSession, candidato);
 
         return super.insert(dataSession, candidato);
     }
@@ -88,6 +89,12 @@ public class CandidatoCRUDServiceImpl extends CRUDServiceImpl<Candidato, Integer
     private void fireConstraintRule_YaInscriptoEnOferta(DataSession dataSession, Candidato candidato) throws BusinessException {
         if (getCandidatoDAO().isUsuarioCandidato(dataSession, candidato.getUsuario(), candidato.getOferta()) == true) {
             throw new BusinessException("Ya estás inscrito en la oferta");
+        }
+    }
+
+    private void fireConstraintRule_OfertaCerrada(DataSession dataSession, Candidato candidato) throws BusinessException {
+        if (candidato.getOferta().isCerrada() == true) {
+            throw new BusinessException("No es posible inscribirse en la oferta porque está cerrada");
         }
     }
     

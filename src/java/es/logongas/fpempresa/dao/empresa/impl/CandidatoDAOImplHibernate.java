@@ -35,6 +35,9 @@ import org.hibernate.Session;
  */
 public class CandidatoDAOImplHibernate extends GenericDAOImplHibernate<Candidato, Integer> implements CandidatoDAO {
 
+    /** Valor de "maxAnyoTitulo" que indica que no se filtra por la fecha de obtención del título */
+    private static final int MAX_ANYO_TITULO_TODOS = 200;
+
     @Override
     public boolean isUsuarioCandidato(DataSession dataSession, Usuario usuario, Oferta oferta) {
         Session session = (Session) dataSession.getDataBaseSessionImpl();
@@ -76,15 +79,18 @@ public class CandidatoDAOImplHibernate extends GenericDAOImplHibernate<Candidato
         if (ocultarRechazados == true) {
             sqlPartWhere.append(" AND candidato.rechazado=? ");
         }
-        sqlPartWhere.append(" AND NOT EXISTS ("
-                + "SELECT "
-                + "    formacionAcademica "
-                + "FROM "
-                + "    FormacionAcademica formacionAcademica "
-                + "WHERE "
-                + "    formacionAcademica.titulado.idTitulado=candidato.usuario.titulado.idTitulado AND "
-                + "    (year(current_date())-year(formacionAcademica.fecha))>? "
-                + ") ");
+        if (maxAnyoTitulo < MAX_ANYO_TITULO_TODOS) {
+            //Basta con que alguno de sus títulos esté dentro del plazo
+            sqlPartWhere.append(" AND EXISTS ("
+                    + "SELECT "
+                    + "    formacionAcademica "
+                    + "FROM "
+                    + "    FormacionAcademica formacionAcademica "
+                    + "WHERE "
+                    + "    formacionAcademica.titulado.idTitulado=candidato.usuario.titulado.idTitulado AND "
+                    + "    (year(current_date())-year(formacionAcademica.fecha))<=? "
+                    + ") ");
+        }
         if (certificados == true) {
             sqlPartWhere.append(" AND NOT EXISTS ("
                     + "SELECT "
@@ -109,7 +115,9 @@ public class CandidatoDAOImplHibernate extends GenericDAOImplHibernate<Candidato
         if (ocultarRechazados == true) {
             parameters.add(false);
         }
-        parameters.add(maxAnyoTitulo);
+        if (maxAnyoTitulo < MAX_ANYO_TITULO_TODOS) {
+            parameters.add(maxAnyoTitulo);
+        }
 
         Page page = getPaginatedQuery(dataSession, sqlData, sqlCount, pageRequest, parameters);
 

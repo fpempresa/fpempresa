@@ -26,12 +26,21 @@ import es.logongas.ix3.businessprocess.impl.CRUDBusinessProcessImpl;
 import es.logongas.fpempresa.security.authorization.annotations.PreAuthorization;
 import es.logongas.ix3.core.BusinessException;
 import es.logongas.ix3.core.Page;
+import es.logongas.fpempresa.service.notification.Notification;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  *
  * @author logongas
  */
 public class CandidatoCRUDBusinessProcessImpl extends CRUDBusinessProcessImpl<Candidato, Integer> implements CandidatoCRUDBusinessProcess {
+
+    private static final Logger logException = LogManager.getLogger(Exception.class);
+
+    @Autowired
+    Notification notification;
 
     @Override
     public byte[] getFotoCandidato(FotoCandidatoArguments fotoCandidatoArguments) throws BusinessException {
@@ -55,7 +64,12 @@ public class CandidatoCRUDBusinessProcessImpl extends CRUDBusinessProcessImpl<Ca
     public Candidato insert(InsertArguments<Candidato> insertArguments) throws BusinessException {
         Candidato Candidato = super.insert(insertArguments);
         CandidatoCRUDService CandidatoCRUDService = (CandidatoCRUDService) serviceFactory.getService(Candidato.class);
-        CandidatoCRUDService.notificarAEmpresaInscritoCandidato(insertArguments.dataSession, Candidato);
+        try {
+            CandidatoCRUDService.notificarAEmpresaInscritoCandidato(insertArguments.dataSession, Candidato);
+        } catch (Exception | LinkageError ex) {
+            //La inscripción ya está guardada, así que no debe fallar porque no se haya podido notificar
+            fallaNotificacion("No ha sido posible notificar a la empresa la inscripción del candidato:" + Candidato.getIdCandidato(), ex);
+        }
         return Candidato;
     }
 
@@ -63,7 +77,12 @@ public class CandidatoCRUDBusinessProcessImpl extends CRUDBusinessProcessImpl<Ca
     public boolean delete(DeleteArguments<Candidato> deleteArguments) throws BusinessException {
         
         CandidatoCRUDService candidatoCRUDService = (CandidatoCRUDService) serviceFactory.getService(Candidato.class);
-        candidatoCRUDService.notificarAEmpresaDesinscritoCandidato(deleteArguments.dataSession, deleteArguments.entity);
+        try {
+            candidatoCRUDService.notificarAEmpresaDesinscritoCandidato(deleteArguments.dataSession, deleteArguments.entity);
+        } catch (Exception | LinkageError ex) {
+            //Se debe poder desinscribir aunque no se haya podido notificar
+            fallaNotificacion("No ha sido posible notificar a la empresa la desinscripción del candidato:" + deleteArguments.entity.getIdCandidato(), ex);
+        }
         
         boolean resultado = super.delete(deleteArguments);
 
@@ -76,6 +95,15 @@ public class CandidatoCRUDBusinessProcessImpl extends CRUDBusinessProcessImpl<Ca
         UsuarioCRUDService usuarioCRUDService = (UsuarioCRUDService) serviceFactory.getService(Usuario.class);
         
         return usuarioCRUDService.getCurriculum(curriculumCandidatoArguments.dataSession, curriculumCandidatoArguments.candidato.getUsuario());        
+    }
+
+    private void fallaNotificacion(String msg, Throwable throwable) {
+        logException.error(msg, throwable);
+        try {
+            notification.exceptionToAdministrador("Falló la notificación a la empresa", msg, throwable);
+        } catch (Exception ex) {
+            logException.error("Fallo la notificación:"+msg, ex);
+        }
     }
     
 }

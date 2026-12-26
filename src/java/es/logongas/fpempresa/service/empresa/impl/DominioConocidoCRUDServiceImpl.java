@@ -21,6 +21,9 @@ import es.logongas.fpempresa.modelo.empresa.Oferta;
 import es.logongas.fpempresa.util.validators.EMailValidator;
 import es.logongas.ix3.core.BusinessException;
 import es.logongas.ix3.dao.DataSession;
+import es.logongas.ix3.dao.Filter;
+import es.logongas.ix3.dao.FilterOperator;
+import es.logongas.ix3.dao.Filters;
 import es.logongas.ix3.service.impl.CRUDServiceImpl;
 import java.util.Date;
 import org.apache.commons.validator.routines.DomainValidator;
@@ -38,6 +41,7 @@ public class DominioConocidoCRUDServiceImpl  extends CRUDServiceImpl<DominioCono
         
         
         fireConstraintRule_NombreDelDominioValido(dominioConocido);
+        fireConstraintRule_DominioNoRepetido(dataSession, dominioConocido);
         fireActionRule_EstablecerFechaAlta(dominioConocido);
         
         return super.insert(dataSession, dominioConocido); 
@@ -46,6 +50,11 @@ public class DominioConocidoCRUDServiceImpl  extends CRUDServiceImpl<DominioCono
     @Override
     public DominioConocido update(DataSession dataSession, DominioConocido dominioConocido) throws BusinessException {
         fireConstraintRule_NombreDelDominioValido(dominioConocido);
+        
+        DominioConocido dominioConocidoOriginal=this.readOriginal(dataSession, dominioConocido.getIdDominioConocido());
+        if (dominioConocido.getDominio().equals(dominioConocidoOriginal.getDominio())==false) {
+            fireConstraintRule_DominioNoRepetido(dataSession, dominioConocido);
+        }
         
         return super.update(dataSession, dominioConocido);
     }
@@ -79,6 +88,19 @@ public class DominioConocidoCRUDServiceImpl  extends CRUDServiceImpl<DominioCono
             throw new BusinessException("El formato del domino no es válido");
         }
         
+    }
+    
+    /**
+     * Se busca igual que en UsuarioCRUDServiceImpl.getTipoUsuarioEmpresa, que falla si hay más de un dominio con el mismo nombre.
+     */
+    private void fireConstraintRule_DominioNoRepetido(DataSession dataSession, DominioConocido dominioConocido) throws BusinessException {
+        Filters filters=new Filters();
+        filters.add(new Filter("dominio",dominioConocido.getDominio()));
+        filters.add(new Filter("idDominioConocido",dominioConocido.getIdDominioConocido(),FilterOperator.ne));
+        
+        if (this.search(dataSession, filters, null, null).isEmpty()==false) {
+            throw new BusinessException("Ya existe el dominio '"+dominioConocido.getDominio()+"'");
+        }
     }
     
     

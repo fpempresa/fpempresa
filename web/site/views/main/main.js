@@ -32,7 +32,12 @@ app.controller('MainController', ['$scope', 'goPage', 'ix3Configuration', '$http
         
         $scope.masonry=function() {
             setTimeout(function(){ 
-                new Masonry(document.getElementById("masonry"), {
+                var element = document.getElementById("masonry");
+                if (!element) {
+                    //Ya se ha salido de la portada
+                    return;
+                }
+                new Masonry(element, {
                         itemSelector: '.l-masonry__area',
                         columnWidth: 350,
                         isFitWidth: true

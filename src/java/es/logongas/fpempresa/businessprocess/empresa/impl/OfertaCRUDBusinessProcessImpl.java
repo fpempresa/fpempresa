@@ -57,8 +57,12 @@ public class OfertaCRUDBusinessProcessImpl extends CRUDBusinessProcessImpl<Ofert
     Notification notification;    
     
     @Override
-    public List<Oferta> getOfertasUsuarioTitulado(GetOfertasUsuarioTituladoArguments getOfertasUsuarioTituladoArguments) throws BusinessException {
+    public Object getOfertasUsuarioTitulado(GetOfertasUsuarioTituladoArguments getOfertasUsuarioTituladoArguments) throws BusinessException {
         OfertaCRUDService ofertaCRUDService = (OfertaCRUDService) serviceFactory.getService(Oferta.class);
+
+        if (getOfertasUsuarioTituladoArguments.pageRequest != null) {
+            return ofertaCRUDService.getOfertasUsuarioTitulado(getOfertasUsuarioTituladoArguments.dataSession, getOfertasUsuarioTituladoArguments.usuario, getOfertasUsuarioTituladoArguments.provincia, getOfertasUsuarioTituladoArguments.fechaInicio, getOfertasUsuarioTituladoArguments.fechaFin, getOfertasUsuarioTituladoArguments.pageRequest);
+        }
 
         return ofertaCRUDService.getOfertasUsuarioTitulado(getOfertasUsuarioTituladoArguments.dataSession, getOfertasUsuarioTituladoArguments.usuario, getOfertasUsuarioTituladoArguments.provincia, getOfertasUsuarioTituladoArguments.fechaInicio, getOfertasUsuarioTituladoArguments.fechaFin);
     }

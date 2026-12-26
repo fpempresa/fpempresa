@@ -34,6 +34,36 @@ ant test
 # Test source: test/es/logongas/fpempresa/presentacion/api/
 ```
 
+`test-api/` contiene los tests de regresión de seguridad del API REST: TypeScript con el cliente HTTP de `@playwright/test`, sin navegador. **Necesitan la app arrancada** y con los últimos cambios desplegados. Crean sus propios datos con el administrador y no los borran, así que no deben lanzarse contra producción.
+
+```bash
+cd test-api
+npm ci                       # solo la primera vez
+npx playwright test          # todos
+npx playwright test ix3      # solo tests/ix3.spec.ts
+npx playwright show-report   # informe HTML, con cada petición y su respuesta
+
+# Contra otra URL (por defecto, http://localhost:7080/fpempresa/)
+BASE_URL=http://localhost:8080/fpempresa/ npx playwright test
+```
+
+`test-e2e/` contiene los tests e2e del flujo principal (altas, currículum, ofertas, inscripción y desinscripción): Playwright con navegador y todo por pantalla. También **necesitan la app arrancada** y con los últimos cambios desplegados. Cada spec crea sus propios datos con el administrador y no los borra, así que no deben lanzarse contra producción. No cubren el registro público, porque pide un captcha, ni la creación de la empresa en el primer acceso, a la que solo se llega registrándose.
+
+```bash
+cd test-e2e
+npm ci                           # solo la primera vez
+npx playwright install chromium  # solo la primera vez
+npx playwright test              # todos, de 3 en 3
+npx playwright test --workers=1  # todos, de uno en uno
+npx playwright test test-004     # solo ese spec
+npx playwright show-report       # informe HTML, con los pasos y las capturas de los fallos
+
+# Contra otra URL (por defecto, http://localhost:7080/fpempresa/)
+BASE_URL=http://localhost:8080/fpempresa/ npx playwright test
+```
+
+Si se redespliega la app sin reiniciar Tomcat, `test-008` falla con un 500 en `curriculum.pdf`: hay que reiniciarlo.
+
 ## CSS
 
 LESS (`web/less/`) and SCSS (`web/scss/`) compile to CSS (`web/css/`). NetBeans handles this automatically on save. Compiled CSS files are committed to the repo.

@@ -21,6 +21,8 @@ import es.logongas.fpempresa.modelo.comun.geo.Provincia;
 import es.logongas.fpempresa.modelo.comun.usuario.Usuario;
 import es.logongas.fpempresa.modelo.empresa.Empresa;
 import es.logongas.fpempresa.modelo.empresa.Oferta;
+import es.logongas.ix3.core.Page;
+import es.logongas.ix3.core.PageRequest;
 import es.logongas.ix3.dao.DataSession;
 import es.logongas.ix3.dao.GenericDAO;
 import java.util.Date;
@@ -33,6 +35,8 @@ import java.util.List;
 public interface OfertaDAO extends GenericDAO<Oferta, Integer> {
 
     List<Oferta> getOfertasUsuarioTitulado(DataSession dataSession, Usuario usuario, Provincia provincia, Date fechaInicio, Date fechaFin);
+
+    Page<Oferta> getOfertasUsuarioTitulado(DataSession dataSession, Usuario usuario, Provincia provincia, Date fechaInicio, Date fechaFin, PageRequest pageRequest);
 
     List<Oferta> getOfertasInscritoUsuarioTitulado(DataSession dataSession, Usuario usuario, Provincia provincia, Date fechaInicio, Date fechaFin);
 

@@ -22,8 +22,11 @@ import es.logongas.fpempresa.modelo.comun.geo.Provincia;
 import es.logongas.fpempresa.modelo.comun.usuario.Usuario;
 import es.logongas.fpempresa.modelo.empresa.Empresa;
 import es.logongas.fpempresa.modelo.empresa.Oferta;
+import es.logongas.ix3.core.Page;
+import es.logongas.ix3.core.PageRequest;
 import es.logongas.ix3.dao.DataSession;
 import es.logongas.ix3.dao.impl.GenericDAOImplHibernate;
+import es.logongas.ix3.dao.impl.PageImpl;
 import java.math.BigInteger;
 import java.util.Date;
 import java.util.List;
@@ -37,10 +40,41 @@ import org.hibernate.Session;
  */
 public class OfertaDAOImplHibernate extends GenericDAOImplHibernate<Oferta, Integer> implements OfertaDAO {
 
+    /** Se ordena también por "idOferta" para que las ofertas de la misma fecha no cambien de página */
+    private static final String ORDER_BY_OFERTAS_USUARIO_TITULADO = " ORDER BY fecha DESC, idOferta DESC";
+
     @Override
     public List<Oferta> getOfertasUsuarioTitulado(DataSession dataSession, Usuario usuario, Provincia provincia, Date fechaInicio, Date fechaFin) {
         Session session = (Session) dataSession.getDataBaseSessionImpl();
 
+        SQLQuery sqlQuery = session.createSQLQuery(getSqlOfertasUsuarioTitulado(provincia, fechaInicio, fechaFin) + ORDER_BY_OFERTAS_USUARIO_TITULADO);
+        sqlQuery.addEntity(Oferta.class);
+        setParametersOfertasUsuarioTitulado(sqlQuery, usuario, provincia, fechaInicio, fechaFin);
+
+        return (List<Oferta>) sqlQuery.list();
+    }
+
+    @Override
+    public Page<Oferta> getOfertasUsuarioTitulado(DataSession dataSession, Usuario usuario, Provincia provincia, Date fechaInicio, Date fechaFin, PageRequest pageRequest) {
+        Session session = (Session) dataSession.getDataBaseSessionImpl();
+        String sql = getSqlOfertasUsuarioTitulado(provincia, fechaInicio, fechaFin);
+
+        SQLQuery sqlQueryData = session.createSQLQuery(sql + ORDER_BY_OFERTAS_USUARIO_TITULADO);
+        sqlQueryData.addEntity(Oferta.class);
+        setParametersOfertasUsuarioTitulado(sqlQueryData, usuario, provincia, fechaInicio, fechaFin);
+        sqlQueryData.setFirstResult(pageRequest.getPageSize() * pageRequest.getPageNumber());
+        sqlQueryData.setMaxResults(pageRequest.getPageSize());
+        List<Oferta> ofertas = (List<Oferta>) sqlQueryData.list();
+
+        SQLQuery sqlQueryCount = session.createSQLQuery("SELECT COUNT(*) FROM (" + sql + ") AS ofertas");
+        setParametersOfertasUsuarioTitulado(sqlQueryCount, usuario, provincia, fechaInicio, fechaFin);
+        long totalRows = ((Number) sqlQueryCount.uniqueResult()).longValue();
+        int totalPages = (int) Math.ceil(((double) totalRows) / ((double) pageRequest.getPageSize()));
+
+        return new PageImpl<Oferta>(ofertas, pageRequest.getPageSize(), pageRequest.getPageNumber(), totalPages, totalRows);
+    }
+
+    private String getSqlOfertasUsuarioTitulado(Provincia provincia, Date fechaInicio, Date fechaFin) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("SELECT oferta.*\n"
@@ -97,11 +131,11 @@ public class OfertaDAOImplHibernate extends GenericDAOImplHibernate<Oferta, Inte
         }
 
         sb.append("   not exists (SELECT * FROM candidato WHERE candidato.idIdentity=usuario.idIdentity AND candidato.idOferta=oferta.idOferta)");
-        sb.append(" ORDER BY fecha DESC");
 
-        SQLQuery sqlQuery = session.createSQLQuery(sb.toString());
-        sqlQuery.addEntity(Oferta.class);
+        return sb.toString();
+    }
 
+    private void setParametersOfertasUsuarioTitulado(SQLQuery sqlQuery, Usuario usuario, Provincia provincia, Date fechaInicio, Date fechaFin) {
         int paramNumber = 0;
 
         sqlQuery.setInteger(paramNumber++, usuario.getIdIdentity());
@@ -124,8 +158,6 @@ public class OfertaDAOImplHibernate extends GenericDAOImplHibernate<Oferta, Inte
         if (fechaFin != null) {
             sqlQuery.setDate(paramNumber++, fechaFin);
         }
-
-        return (List<Oferta>) sqlQuery.list();
     }
 
     @Override

@@ -1,0 +1,15 @@
+{
+  "name": "test-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pruebas e2e, por pantalla, del flujo principal de EmpleaFP",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2"
+  }
+}

@@ -23,6 +23,7 @@ import es.logongas.fpempresa.modelo.empresa.Oferta;
 import es.logongas.ix3.businessprocess.BusinessProcess;
 import es.logongas.ix3.businessprocess.CRUDBusinessProcess;
 import es.logongas.ix3.core.BusinessException;
+import es.logongas.ix3.core.PageRequest;
 import es.logongas.ix3.core.Principal;
 import es.logongas.ix3.dao.DataSession;
 import java.util.Date;
@@ -34,7 +35,12 @@ import java.util.List;
  */
 public interface OfertaCRUDBusinessProcess extends CRUDBusinessProcess<Oferta, Integer> {
 
-    public List<Oferta> getOfertasUsuarioTitulado(GetOfertasUsuarioTituladoArguments getOfertasUsuarioTitulado) throws BusinessException;
+    /**
+     * Ofertas que puede ver un titulado.
+     *
+     * @return Una Page&lt;Oferta&gt; si se pide una página (pageRequest) o una List&lt;Oferta&gt; con todas si no se pide
+     */
+    public Object getOfertasUsuarioTitulado(GetOfertasUsuarioTituladoArguments getOfertasUsuarioTitulado) throws BusinessException;
 
     public List<Oferta> getOfertasInscritoUsuarioTitulado(GetOfertasInscritoUsuarioTituladoArguments getOfertasInscritoUsuarioTitulado) throws BusinessException;
 
@@ -51,12 +57,14 @@ public interface OfertaCRUDBusinessProcess extends CRUDBusinessProcess<Oferta, I
         public Provincia provincia;
         public Date fechaInicio;
         public Date fechaFin;
+        public PageRequest pageRequest;
 
         public GetOfertasUsuarioTituladoArguments() {
         }
 
-        public GetOfertasUsuarioTituladoArguments(Principal principal, DataSession dataSession, Usuario usuario, Provincia provincia, Date fechaInicio, Date fechaFin) {
+        public GetOfertasUsuarioTituladoArguments(Principal principal, DataSession dataSession, Usuario usuario, Provincia provincia, Date fechaInicio, Date fechaFin, PageRequest pageRequest) {
             super(principal, dataSession);
+            this.pageRequest = pageRequest;
             this.usuario = usuario;
             this.provincia = provincia;
             this.fechaInicio = fechaInicio;

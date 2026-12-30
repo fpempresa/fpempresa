@@ -3,7 +3,7 @@ import { MUNICIPIO, PROVINCIA, nuevoSufijo, nuevoUsuario } from '../../src/datos
 import { test, expect } from '../../src/fixtures';
 import { enRuta, entrar, menu, salir } from '../../src/pantalla';
 
-// No se prueba el registro público, que pide un captcha, ni la pantalla en la que el usuario crea su empresa
+// El registro público lo prueba test-012. No se prueba la pantalla en la que el usuario crea su empresa
 // en el primer acceso: solo llega a ella quien se registra, porque el servidor no deja al administrador crear un
 // usuario de empresa sin empresa. Lo creado no se borra (ver CLAUDE.md).
 test('test-002-empresa', async ({ nuevaSesion }) => {

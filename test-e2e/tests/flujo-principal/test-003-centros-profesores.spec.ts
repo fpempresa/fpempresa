@@ -13,7 +13,7 @@ import { enRuta, entrar, enviarAcceso, menu } from '../../src/pantalla';
 // Entrar estando pendiente de aceptación responde 400.
 test.use({ erroresEsperados: [/400.*\/api\/session/] });
 
-// No se prueba el registro público, que pide un captcha. El servidor no deja al administrador crear un profesor sin
+// El registro público lo prueba test-013. El servidor no deja al administrador crear un profesor sin
 // centro, así que se crea en el otro centro y se le rechaza en él: entonces la app lo lleva a elegir centro, como a
 // un profesor recién registrado. Lo creado no se borra (ver CLAUDE.md).
 test('test-003-centros-profesores', async ({ nuevaSesion }) => {

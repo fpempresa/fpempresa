@@ -63,7 +63,7 @@ npx playwright show-report   # informe HTML, con cada petición y su respuesta
 BASE_URL=http://localhost:8080/fpempresa/ npx playwright test
 ```
 
-`test-e2e/` contiene los tests e2e del flujo principal (altas, currículum, ofertas, inscripción y desinscripción): Playwright con navegador y todo por pantalla. También **necesitan la app arrancada** y con los últimos cambios desplegados. Cada spec crea sus propios datos con el administrador y no los borra, así que no deben lanzarse contra producción. No cubren el registro público, porque pide un captcha, ni la creación de la empresa en el primer acceso, a la que solo se llega registrándose.
+`test-e2e/` contiene los tests e2e del flujo principal (registro público, altas, currículum, ofertas, inscripción y desinscripción): Playwright con navegador y todo por pantalla. También **necesitan la app arrancada** y con los últimos cambios desplegados. Cada spec crea sus propios datos con el administrador y no los borra, así que no deben lanzarse contra producción. El captcha del registro lo resuelven descifrando el `keyCaptcha` con `app.captcha.secretKey`, que leen de `../private/config.properties.${APP_ENVIRONMENT}` (por defecto, `PRUEBAS`) o de la variable `CAPTCHA_SECRET_KEY`. No cubren rellenar los datos de la empresa en el primer acceso, a los que solo se llega registrándose.
 
 ```bash
 cd test-e2e

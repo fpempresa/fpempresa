@@ -29,7 +29,7 @@ async function borrar(page: Page, entidad: string): Promise<void> {
   await expect(filasDeDatos(page)).toHaveCount(0);
 }
 
-// No se prueba el registro público: pide un captcha. Lo creado no se borra (ver CLAUDE.md).
+// El registro público lo prueba test-011. Lo creado no se borra (ver CLAUDE.md).
 test('test-004-curriculum', async ({ nuevaSesion }) => {
   const sufijo = nuevoSufijo();
   const usuario = nuevoUsuario('titulado', sufijo);

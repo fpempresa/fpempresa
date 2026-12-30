@@ -10,6 +10,22 @@ FPempresa (empleaFP) is a Java EE web application — a job marketplace connecti
 
 The project compiles with **Java 7**. Do not use any Java 8+ features: no lambdas, no method references, no `Stream`, no `Comparator.comparing()`, no `List.sort()`, no `Optional`, no default interface methods, no `Files.readString()`. Use anonymous inner classes instead of lambdas, and `Collections.sort()` with an explicit `Comparator`.
 
+## Recetas de just
+
+El `justfile` compila, arranca, para y prueba la app. Usa el Tomcat 7 y el JDK 7 de la máquina (los mismos que NetBeans, pero con su propia carpeta de trabajo, `.run/tomcat`) y la base de datos MySQL que ya está en Docker (`database-fpempresa-pruebas`), que nunca crea ni para. `just` a secas explica las recetas y las variables del `.env`.
+
+```bash
+just build              # compila ix3 y la app
+just start              # arranca la app en http://localhost:7080/fpempresa/
+just stop build start   # aplica los cambios del código
+just info               # URL y estado de la app y de la base de datos, en JSON
+just test-offline-fast  # tests unitarios, sin la app arrancada
+just test-online-fast   # tests de humo de test-api
+just test-online-slow   # test-api y test-e2e completos
+```
+
+El log del arranque está en `.run/back.log` y los de la app, en `.run/tomcat/logs/`. No se puede usar a la vez que el Tomcat de NetBeans, salvo que se cambie `BACK_PORT`.
+
 ## Build
 
 ```bash

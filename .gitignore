@@ -8,3 +8,5 @@
 /.jacocoverage
 AwsCredentials.properties
 /.idea/
+/.run/
+/.env

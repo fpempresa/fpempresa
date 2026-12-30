@@ -234,6 +234,16 @@ public class AuthenticationProviderImplUsuario implements AuthenticationProvider
             }
         }
 
+        //Al igual que en "authenticate", si se deshabilita la empresa o el dominio del correo pasa a ser inseguro, deja de valer la sesión que ya tenía abierta.
+        if ((usuario != null) && (usuario.getTipoUsuario() == TipoUsuario.EMPRESA)) {
+            if ((usuario.getEmpresa() != null) && (usuario.getEmpresa().isDeshabilitada() == true)) {
+                return null;
+            }
+            if (usuarioService.getTipoUsuarioEmpresa(dataSession, usuario) == TipoUsuarioEmpresa.INSEGURO) {
+                return null;
+            }
+        }
+
         return usuario;
     }
 

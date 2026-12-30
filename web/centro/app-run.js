@@ -24,11 +24,15 @@ app.run(['session', 'richDomain', function (session, richDomain) {
     }]);              
               
               
-app.run(['$rootScope', '$location', '$transitions', function ($rootScope, $location, $transitions) {             
+app.run(['$rootScope', '$transitions', function ($rootScope, $transitions) {
 
-    $transitions.onSuccess({ },function(transition) {
-        if ((($rootScope.user) && (!$rootScope.user.centro)) || ($rootScope.user.estadoUsuario==="RECHAZADO")) {
-            $location.url("/pertenenciacentro");
+    $transitions.onBefore({
+        to: function (state) {
+            return state.name !== "lateralmenu.pertenenciacentro";
+        }
+    }, function (transition) {
+        if ($rootScope.user && ((!$rootScope.user.centro) || ($rootScope.user.estadoUsuario === "RECHAZADO"))) {
+            return transition.router.stateService.target("lateralmenu.pertenenciacentro");
         }
     });
 }]);

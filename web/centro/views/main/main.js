@@ -35,7 +35,7 @@ function MainController($scope, $http, ix3Configuration) {
             $scope.anyos.push(anyo);
         } 
 
-        if ($scope.user && $scope.user.centro) {
+        if ($scope.user && $scope.user.centro && $scope.user.estadoUsuario==="ACEPTADO") {
             getEstadisticas($scope.user.centro,$scope.anyo,$scope.anyo);
         }
     

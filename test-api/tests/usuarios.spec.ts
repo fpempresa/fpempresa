@@ -1,5 +1,13 @@
-import { comprobarPermitido, comprobarProhibido, comprobarSinCambios, exigirPreparacion, leer } from '../src/comprobar';
 import {
+  comprobarPermitido,
+  comprobarProhibido,
+  comprobarReglaNegocio,
+  comprobarSinCambios,
+  exigirPreparacion,
+  leer,
+} from '../src/comprobar';
+import {
+  buscar,
   crearCentro,
   crearEmpresa,
   crearProfesor,
@@ -159,5 +167,67 @@ test('USU-6 un usuario de empresa solo puede leer a los usuarios de su empresa',
   for (const permitido of [usuario, companyero]) {
     const leido = comprobarPermitido(await sesion.get(rutaEmpresa(permitido)), 200);
     expect(leido).toMatchObject({ idIdentity: permitido.idIdentity, email: permitido.email });
+  }
+});
+
+test('USU-7 un profesor rechazado solo puede elegir otro centro', async ({ admin, entrar }) => {
+  const centro = await crearCentro(admin);
+  const otroCentro = await crearCentro(admin);
+  const profesor = await crearProfesor(admin, centro);
+  const companyero = await crearProfesor(admin, centro);
+  const sesionCompanyero = await entrar(companyero);
+  exigirPreparacion(await sesionCompanyero.patch(`${rutaCentro(profesor)}/estadoUsuario/RECHAZADO`), 200);
+  // Entra ya rechazado: la sesión es nueva.
+  const sesion = await entrar(profesor);
+  const antes = await leer(admin, rutaAdmin(companyero));
+  const rutas = [
+    `api/centro/Centro/${centro.idCentro}`,
+    `api/centro/Centro/${centro.idCentro}/Certificado/Anyo`,
+    `api/centro/Estadisticas/centro/${centro.idCentro}`,
+    rutaCentro(companyero),
+  ];
+
+  for (const ruta of rutas) {
+    comprobarProhibido(await sesion.get(ruta));
+    // Un profesor aceptado del mismo centro sí puede, así que el 403 se debe al estado.
+    comprobarPermitido(await sesionCompanyero.get(ruta), 200);
+  }
+  comprobarProhibido(await sesion.delete(rutaCentro(companyero)));
+  await comprobarSinCambios(admin, rutaAdmin(companyero), antes);
+
+  // Lo que necesita para elegir centro sigue funcionando.
+  expect(await leer(sesion, rutaCentro(profesor))).toMatchObject({ estadoUsuario: 'RECHAZADO' });
+  const centros = await buscar(sesion, 'api/centro/Centro', { nombre: otroCentro.nombre });
+  expect(centros.map(({ idCentro }) => idCentro)).toEqual([otroCentro.idCentro]);
+  const respuesta = await sesion.patch(`${rutaCentro(profesor)}/centro/${otroCentro.idCentro}`);
+  expect(comprobarPermitido(respuesta, 200)).toMatchObject({
+    estadoUsuario: 'PENDIENTE_ACEPTACION',
+    centro: { idCentro: otroCentro.idCentro },
+  });
+});
+
+test('USU-8 un profesor no puede pasarse, ni pasar a un compañero, a otro centro modificando sus datos', async ({
+  admin,
+  entrar,
+}) => {
+  const centroA = await crearCentro(admin);
+  const centroB = await crearCentro(admin);
+  const profesor = await crearProfesor(admin, centroA);
+  const companyero = await crearProfesor(admin, centroA);
+  const sesion = await entrar(profesor);
+
+  const casos: [Entidad, string][] = [
+    [profesor, 'El profesor debe estar pendiente de aceptación al cambiar de centro'],
+    [companyero, 'El centro debe ser el mismo centro que el tuyo'],
+  ];
+  for (const [usuario, mensaje] of casos) {
+    const antes = await leer(admin, rutaAdmin(usuario));
+    expect(antes).toMatchObject({ estadoUsuario: 'ACEPTADO', centro: { idCentro: centroA.idCentro } });
+
+    comprobarReglaNegocio(
+      await modificar(sesion, rutaCentro(usuario), { centro: { idCentro: centroB.idCentro } }),
+      mensaje,
+    );
+    await comprobarSinCambios(admin, rutaAdmin(usuario), antes);
   }
 });

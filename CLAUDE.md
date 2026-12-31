@@ -50,7 +50,7 @@ ant test
 # Test source: test/es/logongas/fpempresa/presentacion/api/
 ```
 
-`test-api/` contiene los tests de regresión de seguridad del API REST: TypeScript con el cliente HTTP de `@playwright/test`, sin navegador. **Necesitan la app arrancada** y con los últimos cambios desplegados. Crean sus propios datos con el administrador y no los borran, así que no deben lanzarse contra producción.
+`test-api/` contiene los tests de regresión de seguridad del API REST: TypeScript con el cliente HTTP de `@playwright/test`, sin navegador. **Necesitan la app arrancada** y con los últimos cambios desplegados. Crean sus propios datos con el administrador y no los borran, así que no deben lanzarse contra producción. El captcha del registro lo resuelven igual que los de `test-e2e/` (ver más abajo).
 
 ```bash
 cd test-api
